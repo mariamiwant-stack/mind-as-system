@@ -1,0 +1,7 @@
+﻿node_modules
+dist
+.multitool
+.office-verify
+*.log
+.DS_Store
+Thumbs.db
