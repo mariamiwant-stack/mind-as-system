@@ -3,6 +3,7 @@ import { AnimatePresence, motion } from 'motion/react';
 import { useApp } from '../state/AppContext';
 import { ARROW_SVG, BRAND_MARK, DATA, ICONS } from '../data/content';
 import { RawSvg } from './fx';
+import { FerzinLabCredit } from './FerzinLabCredit';
 import { Mascot } from './Mascot';
 import { PalaceMap } from './PalaceMap';
 import { cn, levelRoman } from '../lib/utils';
@@ -285,9 +286,12 @@ export function Footer() {
           <a className="transition-colors hover:text-accent-ink" href="#/seals">Печати</a>
           <a className="transition-colors hover:text-accent-ink" href="#/about">О курсе</a>
         </nav>
-        <p className="max-w-xs text-xs leading-relaxed text-muted">
-          Курс образовательный и не заменяет консультацию специалиста. © {year}
-        </p>
+        <div className="flex flex-col gap-2 md:items-end">
+          <p className="max-w-xs text-xs leading-relaxed text-muted">
+            Курс образовательный и не заменяет консультацию специалиста. © {year}
+          </p>
+          <FerzinLabCredit className="[--hc-ink:var(--ink)] [--hc-ink-2:var(--muted)]" />
+        </div>
       </div>
     </footer>
   );

@@ -295,6 +295,8 @@ export class TorchBeam {
   private lowPower = false;
   private slowAcc = 0;
   private slowFrames = 0;
+  private slowHits = 0;
+  private warmTimer = 0;
 
   constructor(options: TorchBeamOptions = {}) {
     this.opts = { hideNativeCursor: options.hideNativeCursor ?? false, zIndex: options.zIndex ?? 70 };
@@ -365,13 +367,53 @@ export class TorchBeam {
     this.skip = 0;
     this.attach();
     this.raf = requestAnimationFrame(this.frame);
+    // Прогрев: один раз рисуем все эффекты (пользователь этого не видит), чтобы Skia/GPU
+    // заранее скомпилировали шейдеры и пайплайны. Иначе самые первые движения мыши
+    // дают «ступеньки» на компиляции (в headless — до нескольких сотен мс).
+    if (typeof setTimeout !== 'undefined') {
+      this.warmTimer = setTimeout(this.warmup, 900) as unknown as number;
+    }
   }
+
+  private warmup = () => {
+    this.warmTimer = 0;
+    if (this.destroyed || !this.running) return;
+    if (this.hasPointer || document.hidden) return;
+    this.needResize = true;
+    this.resize();
+    const now = performance.now();
+    const prev = {
+      vid: this.vid, cx: this.cx, cy: this.cy, bx: this.bx, by: this.by,
+      hoverShow: this.hoverShow, hoverRect: this.hoverRect, radius: this.radius, dim: this.dim, time: this.time,
+    };
+    this.vid = 1;
+    this.cx = 400; this.cy = 300; this.bx = 400; this.by = 300;
+    this.radius = 205; this.dim = 1; this.time = 0.7;
+    this.hoverShow = 1;
+    this.hoverRect = { x: 340, y: 250, w: 120, h: 90, r: 14 };
+    for (const mode of ['dark', 'light'] as Mode[]) {
+      this.spawnFlare(400, 300);
+      for (const f of this.flares) if (f.active) f.t0 = now - 150;
+      for (const s of this.sparks) if (s.active) s.born = now - 80;
+      this.draw(now, mode, MODES[mode], 700);
+    }
+    this.clear();
+    for (const f of this.flares) f.active = false;
+    for (const s of this.sparks) s.active = false;
+    this.vid = prev.vid; this.cx = prev.cx; this.cy = prev.cy; this.bx = prev.bx; this.by = prev.by;
+    this.hoverShow = prev.hoverShow; this.hoverRect = prev.hoverRect; this.radius = prev.radius;
+    this.dim = prev.dim; this.time = prev.time;
+  };
 
   stop() {
     if (!this.running) return;
     this.running = false;
     this.sleeping = false;
     this.skip = 0;
+    if (this.warmTimer) {
+      clearTimeout(this.warmTimer);
+      this.warmTimer = 0;
+    }
     if (this.raf) cancelAnimationFrame(this.raf);
     this.raf = 0;
     this.detach();
@@ -607,8 +649,9 @@ export class TorchBeam {
     this.needResize = false;
     const w = Math.max(1, document.documentElement.clientWidth || window.innerWidth);
     const h = Math.max(1, document.documentElement.clientHeight || window.innerHeight);
-    // мягкое свечение не требует Retina-разрешения: 1.25x (в 3 раза меньше пикселей на 2x-экране), в lowPower — 1x
-    const dpr = Math.min(window.devicePixelRatio || 1, this.lowPower ? 1 : 1.25);
+    // мягкое свечение не требует Retina-разрешения: 1.25x (в 3 раза меньше пикселей на 2x-экране),
+    // в lowPower — 0.5x: мягкому лучу хватает, а растеризации в 2.25 раза меньше, чем при 0.75x
+    const dpr = Math.min(window.devicePixelRatio || 1, this.lowPower ? 0.5 : 1.25);
     if (w === this.w && h === this.h && dpr === this.dpr) return;
     this.w = w;
     this.h = h;
@@ -739,6 +782,14 @@ export class TorchBeam {
         this.raf = requestAnimationFrame(this.frame);
         return;
       }
+    } else if (this.lowPower && this.vid > 0.01) {
+      // низкий запас производительности: пока луч виден, рисуем через кадр (~30 Гц);
+      // свечение мягкое, на глаз незаметно, а нагрузка на растеризацию вдвое ниже
+      this.skip = (this.skip + 1) % 2;
+      if (this.skip !== 0) {
+        this.raf = requestAnimationFrame(this.frame);
+        return;
+      }
     } else if (this.skip !== 0) {
       this.skip = 0;
     }
@@ -748,7 +799,8 @@ export class TorchBeam {
 
   private tick(t: number) {
     const now = typeof t === 'number' && t > 0 ? t : performance.now();
-    let dt = this.lastT ? (now - this.lastT) / 1000 : 1 / 60;
+    const rawDt = this.lastT ? (now - this.lastT) / 1000 : 1 / 60;
+    let dt = rawDt;
     this.lastT = now;
     if (dt > 0.05) dt = 0.05;
     if (dt <= 0) dt = 0.0001;
@@ -756,6 +808,14 @@ export class TorchBeam {
 
     // контроль плавности: только пока луч реально рисуется
     if (this.vid > 0.01) {
+      // мгновенная реакция: пара «тяжёлых» кадров подряд — сразу экономный режим
+      if (!this.lowPower && rawDt > 0.034) {
+        this.slowHits++;
+        if (this.slowHits >= 2) {
+          this.lowPower = true;
+          this.needResize = true;
+        }
+      }
       this.slowAcc += dt;
       this.slowFrames++;
       if (this.slowAcc >= 1.2) {
@@ -770,6 +830,7 @@ export class TorchBeam {
     } else {
       this.slowAcc = 0;
       this.slowFrames = 0;
+      this.slowHits = 0;
     }
 
     if (this.needResize) this.resize();

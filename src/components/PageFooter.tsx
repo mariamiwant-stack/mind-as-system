@@ -1,5 +1,6 @@
 import { BRAND_MARK } from '../data/content';
 import footerCity from '../assets/home/footer-city.jpg';
+import { FerzinLabCredit } from './FerzinLabCredit';
 
 /* Общий слим-футер «семьи» (как на странице урока): эмблема + название | О КУРСЕ + панорама. */
 export function PageFooter() {
@@ -32,9 +33,12 @@ export function PageFooter() {
             О курсе
           </a>
         </div>
-        <p className="text-center font-mono text-[9.5px] font-semibold uppercase leading-relaxed tracking-[.16em] text-[var(--hc-ink-2)] md:text-right">
-          Лучшая версия тебя начинается здесь
-        </p>
+        <div className="flex flex-col items-center gap-2 md:items-end">
+          <p className="text-center font-mono text-[9.5px] font-semibold uppercase leading-relaxed tracking-[.16em] text-[var(--hc-ink-2)] md:text-right">
+            Лучшая версия тебя начинается здесь
+          </p>
+          <FerzinLabCredit />
+        </div>
       </div>
     </footer>
   );

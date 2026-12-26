@@ -22,6 +22,7 @@ import gate3 from '../assets/games/gate-3.jpg';
 import gate4 from '../assets/games/gate-4.jpg';
 import gate5 from '../assets/games/gate-5.jpg';
 import footerCity from '../assets/home/footer-city.jpg';
+import { FerzinLabCredit } from '../components/FerzinLabCredit';
 
 const THUMBS = [gate1, gate2, gate3, gate4, gate5];
 
@@ -90,9 +91,12 @@ function GamesFooter() {
             О курсе
           </a>
         </div>
-        <p className="text-center font-mono text-[9.5px] font-semibold uppercase leading-relaxed tracking-[.16em] text-[var(--hc-ink-2)] md:text-right">
-          Лучшая версия тебя начинается здесь
-        </p>
+        <div className="flex flex-col items-center gap-2 md:items-end">
+          <p className="text-center font-mono text-[9.5px] font-semibold uppercase leading-relaxed tracking-[.16em] text-[var(--hc-ink-2)] md:text-right">
+            Лучшая версия тебя начинается здесь
+          </p>
+          <FerzinLabCredit />
+        </div>
       </div>
     </footer>
   );

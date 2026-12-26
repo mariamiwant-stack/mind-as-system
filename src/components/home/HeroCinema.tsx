@@ -126,21 +126,51 @@ export function HeroCinema({
     let ty = 0;
     let cx = 0;
     let cy = 0;
+    let lastW = '';
+    let lastT = '';
+    // Пишем transform только когда смещение изменилось хотя бы на 0.02 px:
+    // в хвосте lerp-а (и при микро-движениях мыши) кадры не будят пересчёт стилей впустую.
+    const q = (n: number) => Math.round(n * 50) / 50;
     const loop = () => {
       cx += (tx - cx) * 0.08;
       cy += (ty - cy) * 0.08;
-      wrap.style.transform = `translate3d(${(cx * -10).toFixed(2)}px, ${(cy * -8).toFixed(2)}px, 0)`;
-      if (text) text.style.transform = `translate3d(${(cx * 6).toFixed(2)}px, ${(cy * 4).toFixed(2)}px, 0)`;
-      const settled = Math.abs(tx - cx) < 0.002 && Math.abs(ty - cy) < 0.002;
+      const settled = Math.abs(tx - cx) < 0.004 && Math.abs(ty - cy) < 0.004;
+      if (settled) {
+        cx = tx;
+        cy = ty;
+      }
+      const ws = `translate3d(${q(cx * -10)}px, ${q(cy * -8)}px, 0)`;
+      if (ws !== lastW) {
+        wrap.style.transform = ws;
+        lastW = ws;
+      }
+      if (text) {
+        const ts = `translate3d(${q(cx * 6)}px, ${q(cy * 4)}px, 0)`;
+        if (ts !== lastT) {
+          text.style.transform = ts;
+          lastT = ts;
+        }
+      }
       raf = settled ? 0 : requestAnimationFrame(loop);
     };
     const kick = () => {
       if (!raf) raf = requestAnimationFrame(loop);
     };
+    // Кеш геометрии секции: getBoundingClientRect не на каждый pointermove (форс-layout),
+    // а один раз + пересчёт после скролла/ресайза.
+    let rect = { left: 0, top: 0, width: 1, height: 1 };
+    let rectDirty = true;
+    const invalidateRect = () => {
+      rectDirty = true;
+    };
     const onMove = (e: PointerEvent) => {
-      const r = sec.getBoundingClientRect();
-      tx = Math.max(-1, Math.min(1, ((e.clientX - r.left) / r.width - 0.5) * 2));
-      ty = Math.max(-1, Math.min(1, ((e.clientY - r.top) / r.height - 0.5) * 2));
+      if (rectDirty) {
+        const r = sec.getBoundingClientRect();
+        rect = { left: r.left, top: r.top, width: r.width, height: r.height };
+        rectDirty = false;
+      }
+      tx = Math.max(-1, Math.min(1, ((e.clientX - rect.left) / rect.width - 0.5) * 2));
+      ty = Math.max(-1, Math.min(1, ((e.clientY - rect.top) / rect.height - 0.5) * 2));
       kick();
     };
     const onLeave = () => {
@@ -150,9 +180,13 @@ export function HeroCinema({
     };
     sec.addEventListener('pointermove', onMove);
     sec.addEventListener('pointerleave', onLeave);
+    window.addEventListener('scroll', invalidateRect, { passive: true });
+    window.addEventListener('resize', invalidateRect);
     return () => {
       sec.removeEventListener('pointermove', onMove);
       sec.removeEventListener('pointerleave', onLeave);
+      window.removeEventListener('scroll', invalidateRect);
+      window.removeEventListener('resize', invalidateRect);
       if (raf) cancelAnimationFrame(raf);
     };
   }, []);

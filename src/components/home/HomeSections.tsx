@@ -11,6 +11,7 @@ import bentoGames from '../../assets/home/bento-games.jpg';
 import bentoDiary from '../../assets/home/bento-diary.jpg';
 import bentoSeals from '../../assets/home/bento-seals.jpg';
 import footerCity from '../../assets/home/footer-city.jpg';
+import { FerzinLabCredit } from '../FerzinLabCredit';
 import { useApp } from '../../state/AppContext';
 import { ARROW_SVG, BRAND_MARK, DATA, ICONS, LESSONS, SEAL_ICONS } from '../../data/content';
 import { cn, levelRoman, lessonNumberFromText, pluralDays } from '../../lib/utils';
@@ -518,9 +519,12 @@ export function HomeFooter() {
         >
           О курсе
         </a>
-        <p className="max-w-[230px] text-center font-mono text-[9.5px] font-semibold uppercase leading-relaxed tracking-[.16em] text-[var(--hc-ink-2)] md:text-right">
-          Лучшая версия тебя начинается здесь
-        </p>
+        <div className="flex flex-col items-center gap-2 md:items-end">
+          <p className="max-w-[230px] text-center font-mono text-[9.5px] font-semibold uppercase leading-relaxed tracking-[.16em] text-[var(--hc-ink-2)] md:text-right">
+            Лучшая версия тебя начинается здесь
+          </p>
+          <FerzinLabCredit />
+        </div>
       </div>
     </footer>
   );

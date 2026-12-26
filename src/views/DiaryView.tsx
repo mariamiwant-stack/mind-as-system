@@ -8,6 +8,7 @@ import { RawSvg, Reveal, usePrefersReducedMotion } from '../components/fx';
 import { DiaryHero } from '../components/diary/DiaryHero';
 import { CountUp } from '../components/home/ui';
 import footerCity from '../assets/home/footer-city.jpg';
+import { FerzinLabCredit } from '../components/FerzinLabCredit';
 
 const CROSS =
   '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>';
@@ -108,9 +109,12 @@ function DiaryFooter() {
             О курсе
           </a>
         </div>
-        <p className="text-center font-mono text-[9.5px] font-semibold uppercase leading-relaxed tracking-[.16em] text-[var(--hc-ink-2)] md:text-right">
-          Лучшая версия тебя начинается здесь
-        </p>
+        <div className="flex flex-col items-center gap-2 md:items-end">
+          <p className="text-center font-mono text-[9.5px] font-semibold uppercase leading-relaxed tracking-[.16em] text-[var(--hc-ink-2)] md:text-right">
+            Лучшая версия тебя начинается здесь
+          </p>
+          <FerzinLabCredit />
+        </div>
       </div>
     </footer>
   );

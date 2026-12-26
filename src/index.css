@@ -1336,13 +1336,10 @@ html[data-theme='dark'] .about-logic {
   .tp-card.is-picked .tp-box { transition: none; }
 }
 
-/* ---------- Производительность: пауза CSS-анимаций вне вьюпорта и в скрытой вкладке ---------- */
-[data-anim-paused],
-[data-anim-paused] *,
-[data-anim-paused] *::before,
-[data-anim-paused] *::after {
-  animation-play-state: paused !important;
-}
+/* ---------- Производительность: пауза CSS-анимаций вне вьюпорта и в скрытой вкладке ----------
+   Вне вьюпорта анимации ставятся на паузу точечно через WAAPI (App.tsx): id-атрибут
+   data-anim-paused остаётся маркером, а универсальное правило `[data-anim-paused] *`
+   убрано — оно пересчитывало стили всего поддерева при каждом переключении. */
 html[data-anim-sleep] *,
 html[data-anim-sleep] *::before,
 html[data-anim-sleep] *::after {

@@ -7,6 +7,7 @@ import { RawSvg } from '../fx';
 import { LessonFigure } from '../figures/LessonFigure';
 import sideArt from '../../assets/lessons/side-art.jpg';
 import footerCity from '../../assets/home/footer-city.jpg';
+import { FerzinLabCredit } from '../FerzinLabCredit';
 
 /* Reveal-once helper for CSS-driven bars: base state is the final width, the class plays once
  * only while the tab is visible and the element is in view. */
@@ -295,9 +296,12 @@ export function LessonFooter() {
             О курсе
           </a>
         </div>
-        <p className="text-center font-mono text-[9.5px] font-semibold uppercase leading-relaxed tracking-[.16em] text-[var(--hc-ink-2)] md:text-right">
-          Лучшая версия тебя начинается здесь
-        </p>
+        <div className="flex flex-col items-center gap-2 md:items-end">
+          <p className="text-center font-mono text-[9.5px] font-semibold uppercase leading-relaxed tracking-[.16em] text-[var(--hc-ink-2)] md:text-right">
+            Лучшая версия тебя начинается здесь
+          </p>
+          <FerzinLabCredit />
+        </div>
       </div>
     </footer>
   );

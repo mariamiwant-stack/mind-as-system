@@ -8,6 +8,7 @@ import { RawSvg, Reveal, SpotlightCard, usePrefersReducedMotion } from '../compo
 import { StampCeremony } from '../components/StampCeremony';
 import { SealsHero } from '../components/seals/SealsHero';
 import footerCity from '../assets/home/footer-city.jpg';
+import { FerzinLabCredit } from '../components/FerzinLabCredit';
 
 type Filter = 'all' | 'earned' | 'got' | 'progress';
 
@@ -81,9 +82,12 @@ function SealsFooter() {
             О курсе
           </a>
         </div>
-        <p className="text-center font-mono text-[9.5px] font-semibold uppercase leading-relaxed tracking-[.16em] text-[var(--hc-ink-2)] md:text-right">
-          Лучшая версия тебя начинается здесь
-        </p>
+        <div className="flex flex-col items-center gap-2 md:items-end">
+          <p className="text-center font-mono text-[9.5px] font-semibold uppercase leading-relaxed tracking-[.16em] text-[var(--hc-ink-2)] md:text-right">
+            Лучшая версия тебя начинается здесь
+          </p>
+          <FerzinLabCredit />
+        </div>
       </div>
     </footer>
   );

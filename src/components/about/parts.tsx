@@ -2,6 +2,7 @@ import { BRAND_MARK, ICONS, LESSONS } from '../../data/content';
 import { cn, lessonNumberFromText } from '../../lib/utils';
 import { RawSvg, Reveal, SpotlightCard } from '../fx';
 import footerCity from '../../assets/home/footer-city.jpg';
+import { FerzinLabCredit } from '../FerzinLabCredit';
 
 /* Glyph per module theme (01 sprout, 02 mountains, 03 palace, 04 atom, 05 tree, 06 infinity) */
 const MODULE_ICONS: Record<string, string> = {
@@ -244,9 +245,12 @@ export function AboutFooter() {
             О курсе
           </a>
         </div>
-        <p className="text-center font-mono text-[9.5px] font-semibold uppercase leading-relaxed tracking-[.16em] text-[var(--hc-ink-2)] md:text-right">
-          Лучшая версия тебя начинается здесь
-        </p>
+        <div className="flex flex-col items-center gap-2 md:items-end">
+          <p className="text-center font-mono text-[9.5px] font-semibold uppercase leading-relaxed tracking-[.16em] text-[var(--hc-ink-2)] md:text-right">
+            Лучшая версия тебя начинается здесь
+          </p>
+          <FerzinLabCredit />
+        </div>
       </div>
     </footer>
   );

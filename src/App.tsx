@@ -110,25 +110,65 @@ function AppInner() {
     };
   }, []);
 
-  /* Производительность: секции страницы вне вьюпорта (+200px запаса) не крутят CSS-анимации */
+  /* Производительность: секции страницы вне вьюпорта (+200px запаса) не крутят CSS-анимации.
+     Пауза точечная — через WAAPI только у реально запущенных анимаций поддерева.
+     Атрибут data-anim-paused остаётся маркером состояния, но без универсального
+     `[data-anim-paused] *` в CSS: тот пересчитывал стили всего поддерева при каждом переключении. */
   useEffect(() => {
     if (typeof IntersectionObserver === 'undefined') return;
     const scope = document.getElementById('content');
     if (!scope) return;
     const els = Array.from(scope.querySelectorAll<HTMLElement>('section, figure, aside, footer, header'));
     if (!els.length) return;
+    const paused = new Map<Element, Animation[]>();
+    const resume = (el: Element) => {
+      const list = paused.get(el);
+      if (!list) return;
+      paused.delete(el);
+      for (const a of list) {
+        try {
+          if (a.playState === 'paused') a.play();
+        } catch {
+          /* анимация уже отвязана от DOM */
+        }
+      }
+    };
     const io = new IntersectionObserver(
       (entries) => {
         for (const e of entries) {
           const el = e.target as HTMLElement;
-          if (e.isIntersecting) el.removeAttribute('data-anim-paused');
-          else el.setAttribute('data-anim-paused', '');
+          if (e.isIntersecting) {
+            el.removeAttribute('data-anim-paused');
+            resume(el);
+          } else {
+            el.setAttribute('data-anim-paused', '');
+            if (paused.has(el)) continue;
+            const list: Animation[] = [];
+            if (typeof el.getAnimations === 'function') {
+              for (const a of el.getAnimations({ subtree: true })) {
+                if (a.playState !== 'running') continue;
+                try {
+                  a.pause();
+                  list.push(a);
+                } catch {
+                  /* пропускаем неподдерживаемые анимации */
+                }
+              }
+            }
+            if (list.length) paused.set(el, list);
+          }
         }
       },
       { rootMargin: '200px 0px' },
     );
     for (const el of els) io.observe(el);
-    return () => io.disconnect();
+    return () => {
+      io.disconnect();
+      for (const el of els) {
+        el.removeAttribute('data-anim-paused');
+        resume(el);
+      }
+    };
   }, [key]);
 
   const reduced = typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
