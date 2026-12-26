@@ -4,7 +4,6 @@ import { AppProvider, useApp } from './state/AppContext';
 import { useRoute, routeKey } from './lib/router';
 import { GAME_IDS, LESSONS } from './data/content';
 import { Header, Footer, Toasts } from './components/Layout';
-import { TorchBeamCursor } from './components/cursor/TorchBeamCursor';
 import HomeView from './views/HomeView';
 import LessonView from './views/LessonView';
 import PlayView from './views/PlayView';
@@ -235,7 +234,6 @@ export default function App() {
   return (
     <AppProvider>
       <AppInner />
-      <TorchBeamCursor />
     </AppProvider>
   );
 }

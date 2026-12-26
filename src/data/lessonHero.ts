@@ -18,6 +18,7 @@ export interface LessonHeroMeta {
 }
 
 export const LESSON_HERO: Record<number, LessonHeroMeta> = {
+  0: { lines: ['Что вы получите', 'за курс'], tag: 'результаты курса', slogan: 'Честная картина результата' },
   1: { lines: ['Как работает', 'память'], tag: 'Кривая забывания', slogan: 'Без повтора след тает' },
   2: { lines: ['Внимание', 'и фокус'], tag: 'Один канал', slogan: 'Внимание — входная дверь памяти' },
   3: { lines: ['Сила', 'образов'], tag: 'Яркая картинка', slogan: 'Образ запоминается сам' },
@@ -30,6 +31,7 @@ export const LESSON_HERO: Record<number, LessonHeroMeta> = {
 };
 
 export const LESSON_HERO_IMG: Record<number, string> = {
+  0: hero1,
   1: hero1,
   2: hero2,
   3: hero3,

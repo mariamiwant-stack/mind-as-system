@@ -2,17 +2,8 @@ import { useEffect, useRef, useState } from 'react';
 import type React from 'react';
 import { useInView, useReducedMotion } from 'motion/react';
 import { ARROW_SVG, ICONS } from '../../data/content';
-import { cn, seededValue } from '../../lib/utils';
+import { cn } from '../../lib/utils';
 import { Magnetic, RawSvg } from '../fx';
-
-/* deterministic decorative layers */
-const SPECKS = Array.from({ length: 26 }, (_, i) => ({
-  x: 22 + seededValue(i * 3 + 1) * 74,
-  y: 6 + seededValue(i * 7 + 2) * 62,
-  s: 2 + seededValue(i * 11 + 5) * 4.4,
-  d: 2.8 + seededValue(i * 13 + 3) * 2.4,
-  dl: seededValue(i * 17 + 9) * 3,
-}));
 
 const CLOCK_SVG =
   '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>';
@@ -101,90 +92,8 @@ export function LessonHero({
   const textRef = useRef<HTMLDivElement>(null);
   const inView = useInView(secRef, { margin: '0px' });
 
-  /* Scroll parallax (scrub): the key visual sinks slower than the page. */
-  useEffect(() => {
-    const sec = secRef.current;
-    const img = imgRef.current;
-    if (!sec || !img) return;
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    if (document.visibilityState === 'hidden') return;
-    // Современные браузеры: параллакс на CSS scroll-driven animations (композитор, без JS на кадр)
-    if (typeof CSS !== 'undefined' && CSS.supports && CSS.supports('animation-timeline: scroll()')) return;
-    let ctx: { revert: () => void } | undefined;
-    let cancelled = false;
-    (async () => {
-      const [{ gsap }, { ScrollTrigger }] = await Promise.all([import('gsap'), import('gsap/ScrollTrigger')]);
-      if (cancelled) return;
-      gsap.registerPlugin(ScrollTrigger);
-      ctx = gsap.context(() => {
-        gsap.to(img, {
-          yPercent: 9,
-          
-          ease: 'none',
-          scrollTrigger: { trigger: sec, start: 'top top', end: 'bottom top', scrub: true },
-        });
-        if (textRef.current) {
-          gsap.to(textRef.current, {
-            y: -34,
-            opacity: 0.3,
-            ease: 'none',
-            scrollTrigger: { trigger: sec, start: 'top top', end: '78% top', scrub: true },
-          });
-        }
-      }, sec);
-    })();
-    return () => {
-      cancelled = true;
-      ctx?.revert();
-    };
-  }, []);
-
-  /* Pointer parallax with lerp: art drifts one way, headline the other. */
-  useEffect(() => {
-    const sec = secRef.current;
-    const wrap = wrapRef.current;
-    if (!sec || !wrap) return;
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    if (window.matchMedia('(hover: none)').matches) return;
-    const text = textRef.current;
-    let raf = 0;
-    let tx = 0;
-    let ty = 0;
-    let cx = 0;
-    let cy = 0;
-    const loop = () => {
-      cx += (tx - cx) * 0.08;
-      cy += (ty - cy) * 0.08;
-      wrap.style.transform = `translate3d(${(cx * -10).toFixed(2)}px, ${(cy * -8).toFixed(2)}px, 0)`;
-      if (text) text.style.transform = `translate3d(${(cx * 6).toFixed(2)}px, ${(cy * 4).toFixed(2)}px, 0)`;
-      const settled = Math.abs(tx - cx) < 0.002 && Math.abs(ty - cy) < 0.002;
-      raf = settled ? 0 : requestAnimationFrame(loop);
-    };
-    const kick = () => {
-      if (!raf) raf = requestAnimationFrame(loop);
-    };
-    const onMove = (e: PointerEvent) => {
-      const r = sec.getBoundingClientRect();
-      tx = Math.max(-1, Math.min(1, ((e.clientX - r.left) / r.width - 0.5) * 2));
-      ty = Math.max(-1, Math.min(1, ((e.clientY - r.top) / r.height - 0.5) * 2));
-      kick();
-    };
-    const onLeave = () => {
-      tx = 0;
-      ty = 0;
-      kick();
-    };
-    sec.addEventListener('pointermove', onMove);
-    sec.addEventListener('pointerleave', onLeave);
-    return () => {
-      sec.removeEventListener('pointermove', onMove);
-      sec.removeEventListener('pointerleave', onLeave);
-      if (raf) cancelAnimationFrame(raf);
-    };
-  }, []);
-
   const mod = String(module).padStart(2, '0');
-  const num = String(number).padStart(2, '0');
+  const num = number === 0 ? '0' : String(number).padStart(2, '0');
 
   return (
     <section
@@ -206,31 +115,6 @@ export function LessonHero({
         <div className="absolute inset-0 bg-[linear-gradient(90deg,rgba(8,8,28,.94)_0%,rgba(8,8,28,.82)_28%,rgba(8,8,28,.38)_52%,rgba(8,8,28,0)_74%)]" />
         <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(6,6,22,.62)_0%,rgba(6,6,22,.14)_20%,rgba(6,6,22,0)_50%,rgba(6,6,22,.56)_84%,rgba(6,6,22,.86)_100%)]" />
         <div className="absolute inset-0 bg-[radial-gradient(120%_90%_at_8%_46%,rgba(10,8,30,.62),transparent_64%)]" />
-      </div>
-
-      {/* breathing warm glow */}
-      <div
-        aria-hidden="true"
-        className="hero-glow pointer-events-none absolute right-[18%] top-[2%] hidden h-[46%] w-[46%] rounded-full bg-[radial-gradient(circle_at_50%_50%,rgba(255,196,120,.26),rgba(255,150,80,.08)_50%,transparent_72%)] md:block"
-      />
-
-      {/* twinkling sparks */}
-      <div className="hero-specks pointer-events-none absolute inset-0" aria-hidden="true">
-        {SPECKS.map((p, i) => (
-          <i
-            key={i}
-            style={
-              {
-                left: `${p.x}%`,
-                top: `${p.y}%`,
-                width: `${p.s}px`,
-                height: `${p.s}px`,
-                '--d': `${p.d}s`,
-                '--dl': `${p.dl}s`,
-              } as React.CSSProperties
-            }
-          />
-        ))}
       </div>
 
       <div className="container-x relative flex min-h-[100svh] flex-col pb-6 pt-24 md:pb-8 md:pt-28">

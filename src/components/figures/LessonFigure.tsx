@@ -9,6 +9,7 @@ import { AssociationLink } from './AssociationLink';
 import { DigitCodes } from './DigitCodes';
 import { ToolPicker } from './ToolPicker';
 import { WorkPipeline } from './WorkPipeline';
+import { OutcomesFigure } from './OutcomesFigure';
 
 /**
  * Единая точка рендера схемы урока:
@@ -30,6 +31,7 @@ export function LessonFigure({
   caption?: string;
 }) {
   const n = lesson.number;
+  if (n === 0) return <OutcomesFigure compact={compact} className={className} caption={caption} />;
   if (n === 1) return <ForgettingCurve compact={compact} className={className} />;
   if (n === 2) return <AttentionGate compact={compact} className={className} caption={caption} />;
   if (n === 3) return <ImageBoost compact={compact} className={className} caption={caption} />;

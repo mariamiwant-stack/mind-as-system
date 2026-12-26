@@ -44,7 +44,7 @@ export default function PlayView({ lessonId }: { lessonId: number }) {
   const meta = lessonHeroMeta(lesson);
   const heroLines = meta.lines.filter((l): l is string => !!l);
   const mod = String(lesson.module).padStart(2, '0');
-  const num = String(lesson.number).padStart(2, '0');
+  const num = lesson.number === 0 ? '0' : String(lesson.number).padStart(2, '0');
 
   const goStep = (i: number) => {
     const s = Math.max(0, Math.min(3, i));

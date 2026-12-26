@@ -1,4 +1,6 @@
+import { useRef } from 'react';
 import type React from 'react';
+import { useInView } from 'motion/react';
 import mod1 from '../../assets/home/mod-1.jpg';
 import mod2 from '../../assets/home/mod-2.jpg';
 import mod3 from '../../assets/home/mod-3.jpg';
@@ -233,6 +235,12 @@ export function NextStepCard() {
 /* ---------------- 2.5 Path: six modules ---------------- */
 export function PathModules() {
   const { moduleDoneCount, currentModuleIndex, recommendedLessonId, lessonStatus, isLessonDone, toast } = useApp();
+  const introDone = isLessonDone(0);
+  const introRef = useRef<HTMLDivElement>(null);
+  const introInView = useInView(introRef, { once: true, margin: '-12% 0px -12% 0px' });
+  const introHint = introInView && !introDone;
+  const intro = LESSONS[0];
+  const introTitle = intro ? intro.title.replace(/^Урок\s+\d+\.\s*/, '') : 'Что вы получите за курс';
 
   return (
     <section id="path" aria-label="Путь по модулям" className="mt-14 scroll-mt-24 lg:mt-20">
@@ -243,6 +251,84 @@ export function PathModules() {
         <p className="hidden pb-1.5 font-mono text-[10.5px] font-semibold uppercase tracking-[.16em] text-[var(--hc-muted)] sm:block">
           От основ к мастерству
         </p>
+      </div>
+
+      {/* Урок 0 — вводный: первая точка маршрута + указатель, когда секция долистана до экрана */}
+      <div ref={introRef} className="relative mb-3">
+        {!introDone ? (
+          <div
+            aria-hidden={!introHint}
+            className={cn(
+              'flex justify-end pb-2 pr-4 transition-all duration-500 ease-out motion-reduce:transition-none md:pr-6',
+              introHint ? 'translate-y-0 opacity-100' : 'translate-y-1.5 opacity-0',
+            )}
+          >
+            <span className="inline-flex items-center gap-2">
+              <span className="rounded-2xl rounded-br-md border border-[var(--hc-accent)] bg-[var(--hc-card-2)] px-3.5 py-2 font-mono text-[10px] font-semibold uppercase leading-none tracking-[.1em] text-[var(--hc-accent)] shadow-[0_14px_30px_-16px_rgba(255,122,69,.65)] md:text-[10.5px]">
+                Нажмите сюда — пройдите Урок 0 первым
+              </span>
+              <svg
+                viewBox="0 0 24 24"
+                aria-hidden="true"
+                className="h-5 w-5 shrink-0 text-[var(--hc-accent)]"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
+                <path d="M12 4v15" />
+                <path d="M6 13l6 6 6-6" />
+              </svg>
+            </span>
+          </div>
+        ) : null}
+
+        <a
+          href="#/lesson/0"
+          aria-current={!introDone ? 'step' : undefined}
+          className={cn(
+            'home-card group flex w-full flex-wrap items-center gap-3 rounded-2xl p-2.5 pr-3 text-left transition-[transform,box-shadow] duration-300 hover:-translate-y-0.5 hover:shadow-[0_24px_44px_-24px_rgba(30,20,60,.4)] sm:flex-nowrap',
+            !introDone && 'home-card--current',
+          )}
+        >
+          <span className="relative flex h-[62px] w-[102px] shrink-0 items-center justify-center overflow-hidden rounded-xl bg-[var(--hc-tile-orange)]">
+            <span className="font-mono text-[25px] font-bold leading-none tracking-[-.03em] text-[var(--hc-tile-orange-ink)]">
+              00
+            </span>
+          </span>
+
+          <span className="min-w-0 flex-1">
+            <span className="flex items-baseline gap-2">
+              <span className="shrink-0 font-mono text-[10.5px] font-semibold uppercase tracking-[.04em] text-[var(--hc-accent)]">
+                Урок 0
+              </span>
+              <span className="font-mono text-[10px] font-medium uppercase tracking-[.1em] text-[var(--hc-muted)]">
+                вводный
+              </span>
+            </span>
+            <span className="mt-1 block truncate font-serif text-[16px] font-semibold leading-tight tracking-[-.01em] text-[var(--hc-ink)]">
+              {introTitle}
+            </span>
+            <span className="mt-1.5 block text-[12.5px] leading-snug text-[var(--hc-ink-2)]">
+              Шесть измеримых результатов · {intro?.xp ?? 40} XP · {intro?.minutes ?? 10} минут
+            </span>
+          </span>
+
+          <span className="ml-auto flex shrink-0 items-center gap-2.5">
+            {introDone ? (
+              <span className="inline-flex h-9 items-center gap-1.5 rounded-full border border-[var(--hc-line-2)] px-3.5 font-mono text-[10px] font-semibold uppercase tracking-[.1em] text-[var(--hc-ink-2)]">
+                <RawSvg svg={ICONS.check} className="h-3.5 w-3.5 text-[var(--ok)]" />
+                Пройден
+              </span>
+            ) : (
+              <span className="home-btn-primary inline-flex h-10 items-center gap-2 rounded-full px-4 text-[13.5px] font-semibold text-white md:h-11 md:px-5 md:text-[14.5px]">
+                Начать урок 0
+                <RawSvg svg={ARROW_SVG} className="h-4 w-4" />
+              </span>
+            )}
+          </span>
+        </a>
       </div>
 
       <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">

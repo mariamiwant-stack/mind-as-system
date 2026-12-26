@@ -3,7 +3,7 @@ import type React from 'react';
 import { useInView, useReducedMotion } from 'motion/react';
 import heroImg from '../../assets/home/hero.jpg';
 import { ARROW_SVG, DATA, LESSONS } from '../../data/content';
-import { cn, seededValue } from '../../lib/utils';
+import { cn } from '../../lib/utils';
 import { Magnetic, ProgressRing, RawSvg } from '../fx';
 
 /*
@@ -45,15 +45,6 @@ function HeroLine({ children, delay = 0 }: { children: React.ReactNode; delay?: 
   );
 }
 
-/* Twinkling sparks over the constellation area — deterministic layout, CSS-driven. */
-const SPECKS = Array.from({ length: 26 }, (_, i) => ({
-  x: 34 + seededValue(i * 3 + 1) * 58,
-  y: 4 + seededValue(i * 7 + 2) * 56,
-  s: 2 + seededValue(i * 11 + 5) * 5,
-  d: 2.8 + seededValue(i * 13 + 3) * 2.4,
-  dl: seededValue(i * 17 + 9) * 3,
-}));
-
 export function HeroCinema({
   pct,
   done,
@@ -73,123 +64,6 @@ export function HeroCinema({
 
   const total = DATA.lessonsTotal;
   const minutes = LESSONS[recId]?.minutes ?? 15;
-
-  /* Scroll parallax (scrub): background sinks slower than the page. */
-  useEffect(() => {
-    const sec = secRef.current;
-    const img = imgRef.current;
-    if (!sec || !img) return;
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    // In a hidden tab rAF/ScrollTrigger are paused — keep the static frame.
-    if (document.visibilityState === 'hidden') return;
-    // Современные браузеры: параллакс на CSS scroll-driven animations (композитор, без JS на кадр)
-    if (typeof CSS !== 'undefined' && CSS.supports && CSS.supports('animation-timeline: scroll()')) return;
-    let ctx: { revert: () => void } | undefined;
-    let cancelled = false;
-    (async () => {
-      const [{ gsap }, { ScrollTrigger }] = await Promise.all([import('gsap'), import('gsap/ScrollTrigger')]);
-      if (cancelled) return;
-      gsap.registerPlugin(ScrollTrigger);
-      ctx = gsap.context(() => {
-        gsap.to(img, {
-          yPercent: 9,
-          
-          ease: 'none',
-          scrollTrigger: { trigger: sec, start: 'top top', end: 'bottom top', scrub: true },
-        });
-        if (textRef.current) {
-          gsap.to(textRef.current, {
-            y: -34,
-            opacity: 0.35,
-            ease: 'none',
-            scrollTrigger: { trigger: sec, start: 'top top', end: '78% top', scrub: true },
-          });
-        }
-      }, sec);
-    })();
-    return () => {
-      cancelled = true;
-      ctx?.revert();
-    };
-  }, []);
-
-  /* Pointer parallax with lerp: art drifts one way, headline the other. */
-  useEffect(() => {
-    const sec = secRef.current;
-    const wrap = wrapRef.current;
-    if (!sec || !wrap) return;
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    if (window.matchMedia('(hover: none)').matches) return;
-    const text = textRef.current;
-    let raf = 0;
-    let tx = 0;
-    let ty = 0;
-    let cx = 0;
-    let cy = 0;
-    let lastW = '';
-    let lastT = '';
-    // Пишем transform только когда смещение изменилось хотя бы на 0.02 px:
-    // в хвосте lerp-а (и при микро-движениях мыши) кадры не будят пересчёт стилей впустую.
-    const q = (n: number) => Math.round(n * 50) / 50;
-    const loop = () => {
-      cx += (tx - cx) * 0.08;
-      cy += (ty - cy) * 0.08;
-      const settled = Math.abs(tx - cx) < 0.004 && Math.abs(ty - cy) < 0.004;
-      if (settled) {
-        cx = tx;
-        cy = ty;
-      }
-      const ws = `translate3d(${q(cx * -10)}px, ${q(cy * -8)}px, 0)`;
-      if (ws !== lastW) {
-        wrap.style.transform = ws;
-        lastW = ws;
-      }
-      if (text) {
-        const ts = `translate3d(${q(cx * 6)}px, ${q(cy * 4)}px, 0)`;
-        if (ts !== lastT) {
-          text.style.transform = ts;
-          lastT = ts;
-        }
-      }
-      raf = settled ? 0 : requestAnimationFrame(loop);
-    };
-    const kick = () => {
-      if (!raf) raf = requestAnimationFrame(loop);
-    };
-    // Кеш геометрии секции: getBoundingClientRect не на каждый pointermove (форс-layout),
-    // а один раз + пересчёт после скролла/ресайза.
-    let rect = { left: 0, top: 0, width: 1, height: 1 };
-    let rectDirty = true;
-    const invalidateRect = () => {
-      rectDirty = true;
-    };
-    const onMove = (e: PointerEvent) => {
-      if (rectDirty) {
-        const r = sec.getBoundingClientRect();
-        rect = { left: r.left, top: r.top, width: r.width, height: r.height };
-        rectDirty = false;
-      }
-      tx = Math.max(-1, Math.min(1, ((e.clientX - rect.left) / rect.width - 0.5) * 2));
-      ty = Math.max(-1, Math.min(1, ((e.clientY - rect.top) / rect.height - 0.5) * 2));
-      kick();
-    };
-    const onLeave = () => {
-      tx = 0;
-      ty = 0;
-      kick();
-    };
-    sec.addEventListener('pointermove', onMove);
-    sec.addEventListener('pointerleave', onLeave);
-    window.addEventListener('scroll', invalidateRect, { passive: true });
-    window.addEventListener('resize', invalidateRect);
-    return () => {
-      sec.removeEventListener('pointermove', onMove);
-      sec.removeEventListener('pointerleave', onLeave);
-      window.removeEventListener('scroll', invalidateRect);
-      window.removeEventListener('resize', invalidateRect);
-      if (raf) cancelAnimationFrame(raf);
-    };
-  }, []);
 
   return (
     <section
@@ -213,30 +87,6 @@ export function HeroCinema({
         {/* top/bottom veil */}
         <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(9,7,26,.62)_0%,rgba(9,7,26,.12)_20%,rgba(9,7,26,0)_50%,rgba(9,7,26,.58)_84%,rgba(9,7,26,.86)_100%)]" />
         <div className="absolute inset-0 bg-[radial-gradient(120%_90%_at_12%_46%,rgba(12,10,30,.5),transparent_62%)]" />
-      </div>
-
-      {/* breathing warm glow around the constellation */}
-      <div
-        aria-hidden="true"
-        className="hero-glow pointer-events-none absolute right-[6%] top-[6%] hidden h-[56%] w-[54%] rounded-full bg-[radial-gradient(circle_at_50%_45%,rgba(255,190,110,.3),rgba(255,140,80,.09)_46%,transparent_72%)] md:block"
-      />
-      {/* twinkling sparks */}
-      <div className="hero-specks pointer-events-none absolute inset-0" aria-hidden="true">
-        {SPECKS.map((p, i) => (
-          <i
-            key={i}
-            style={
-              {
-                left: `${p.x}%`,
-                top: `${p.y}%`,
-                width: `${p.s}px`,
-                height: `${p.s}px`,
-                '--d': `${p.d}s`,
-                '--dl': `${p.dl}s`,
-              } as React.CSSProperties
-            }
-          />
-        ))}
       </div>
 
       <div className="container-x relative flex min-h-[100svh] flex-col pb-6 pt-24 md:pb-8 md:pt-28">

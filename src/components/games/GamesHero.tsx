@@ -6,15 +6,6 @@ import { ARROW_SVG, GAME_LEVELS, ICONS } from '../../data/content';
 import { cn, seededValue } from '../../lib/utils';
 import { Magnetic, RawSvg } from '../fx';
 
-/* ---------- deterministic decorative layers ---------- */
-const SPECKS = Array.from({ length: 26 }, (_, i) => ({
-  x: 28 + seededValue(i * 3 + 1) * 68,
-  y: 6 + seededValue(i * 7 + 2) * 66,
-  s: 2 + seededValue(i * 11 + 5) * 4.6,
-  d: 2.8 + seededValue(i * 13 + 3) * 2.4,
-  dl: seededValue(i * 17 + 9) * 3,
-}));
-
 /* 15 star nodes (3 per trainer) laid along the garland arc above the gates. */
 const GARLAND_NODES = 15;
 const GARLAND_PATH = 'M 24 214 Q 720 26 1416 206';
@@ -106,88 +97,6 @@ export function GamesHero({
   const textRef = useRef<HTMLDivElement>(null);
   const inView = useInView(secRef, { margin: '0px' });
 
-  /* Scroll parallax (scrub): the key visual sinks slower than the page. */
-  useEffect(() => {
-    const sec = secRef.current;
-    const img = imgRef.current;
-    if (!sec || !img) return;
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    if (document.visibilityState === 'hidden') return;
-    // Современные браузеры: параллакс на CSS scroll-driven animations (композитор, без JS на кадр)
-    if (typeof CSS !== 'undefined' && CSS.supports && CSS.supports('animation-timeline: scroll()')) return;
-    let ctx: { revert: () => void } | undefined;
-    let cancelled = false;
-    (async () => {
-      const [{ gsap }, { ScrollTrigger }] = await Promise.all([import('gsap'), import('gsap/ScrollTrigger')]);
-      if (cancelled) return;
-      gsap.registerPlugin(ScrollTrigger);
-      ctx = gsap.context(() => {
-        gsap.to(img, {
-          yPercent: 9,
-          
-          ease: 'none',
-          scrollTrigger: { trigger: sec, start: 'top top', end: 'bottom top', scrub: true },
-        });
-        if (textRef.current) {
-          gsap.to(textRef.current, {
-            y: -34,
-            opacity: 0.3,
-            ease: 'none',
-            scrollTrigger: { trigger: sec, start: 'top top', end: '78% top', scrub: true },
-          });
-        }
-      }, sec);
-    })();
-    return () => {
-      cancelled = true;
-      ctx?.revert();
-    };
-  }, []);
-
-  /* Pointer parallax with lerp: art drifts one way, headline the other. */
-  useEffect(() => {
-    const sec = secRef.current;
-    const wrap = wrapRef.current;
-    if (!sec || !wrap) return;
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    if (window.matchMedia('(hover: none)').matches) return;
-    const text = textRef.current;
-    let raf = 0;
-    let tx = 0;
-    let ty = 0;
-    let cx = 0;
-    let cy = 0;
-    const loop = () => {
-      cx += (tx - cx) * 0.08;
-      cy += (ty - cy) * 0.08;
-      wrap.style.transform = `translate3d(${(cx * -10).toFixed(2)}px, ${(cy * -8).toFixed(2)}px, 0)`;
-      if (text) text.style.transform = `translate3d(${(cx * 6).toFixed(2)}px, ${(cy * 4).toFixed(2)}px, 0)`;
-      const settled = Math.abs(tx - cx) < 0.002 && Math.abs(ty - cy) < 0.002;
-      raf = settled ? 0 : requestAnimationFrame(loop);
-    };
-    const kick = () => {
-      if (!raf) raf = requestAnimationFrame(loop);
-    };
-    const onMove = (e: PointerEvent) => {
-      const r = sec.getBoundingClientRect();
-      tx = Math.max(-1, Math.min(1, ((e.clientX - r.left) / r.width - 0.5) * 2));
-      ty = Math.max(-1, Math.min(1, ((e.clientY - r.top) / r.height - 0.5) * 2));
-      kick();
-    };
-    const onLeave = () => {
-      tx = 0;
-      ty = 0;
-      kick();
-    };
-    sec.addEventListener('pointermove', onMove);
-    sec.addEventListener('pointerleave', onLeave);
-    return () => {
-      sec.removeEventListener('pointermove', onMove);
-      sec.removeEventListener('pointerleave', onLeave);
-      if (raf) cancelAnimationFrame(raf);
-    };
-  }, []);
-
   return (
     <section
       ref={secRef}
@@ -212,31 +121,6 @@ export function GamesHero({
 
       {/* garland of 15 progress stars (lit = earned stars) */}
       <StarGarland lit={totalStars} />
-
-      {/* breathing warm glow */}
-      <div
-        aria-hidden="true"
-        className="hero-glow pointer-events-none absolute right-[8%] top-[8%] hidden h-[48%] w-[48%] rounded-full bg-[radial-gradient(circle_at_50%_50%,rgba(255,180,110,.22),rgba(255,140,80,.06)_50%,transparent_72%)] md:block"
-      />
-
-      {/* twinkling sparks */}
-      <div className="hero-specks pointer-events-none absolute inset-0" aria-hidden="true">
-        {SPECKS.map((p, i) => (
-          <i
-            key={i}
-            style={
-              {
-                left: `${p.x}%`,
-                top: `${p.y}%`,
-                width: `${p.s}px`,
-                height: `${p.s}px`,
-                '--d': `${p.d}s`,
-                '--dl': `${p.dl}s`,
-              } as React.CSSProperties
-            }
-          />
-        ))}
-      </div>
 
       <div className="container-x relative flex min-h-[100svh] flex-col pb-6 pt-24 md:pb-8 md:pt-28">
         <div ref={textRef} className="hero-par-text my-auto w-full max-w-[760px] py-8 will-change-transform">

@@ -56,11 +56,6 @@ export function CompactHero({
         <div className="absolute inset-0 bg-[radial-gradient(120%_90%_at_8%_46%,rgba(10,8,30,.6),transparent_66%)]" />
       </div>
 
-      <div
-        aria-hidden="true"
-        className="hero-glow pointer-events-none absolute right-[18%] top-[4%] hidden h-[46%] w-[46%] rounded-full bg-[radial-gradient(circle_at_50%_50%,rgba(255,196,120,.24),rgba(255,150,80,.08)_50%,transparent_72%)] md:block"
-      />
-
       <div className="container-x relative pb-8 pt-28 md:pb-10 md:pt-36">
         <div className="max-w-[760px]">
           <p className="font-mono text-[10.5px] font-semibold uppercase tracking-[.2em] text-white/75 md:text-[11.5px]">

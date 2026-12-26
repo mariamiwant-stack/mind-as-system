@@ -76,7 +76,7 @@ export default function LessonView({ lessonId }: { lessonId: number }) {
   const heroSrc = lessonHeroImg(lesson.number);
   const isCurrent = lessonStatus(lesson.number) === 'current';
   const mod = String(lesson.module).padStart(2, '0');
-  const num = String(lesson.number).padStart(2, '0');
+  const num = lesson.number === 0 ? '0' : String(lesson.number).padStart(2, '0');
 
   const sectionHead = (n: string, title: string, id?: string) => (
     <div className="flex items-baseline gap-3">
@@ -273,7 +273,7 @@ export default function LessonView({ lessonId }: { lessonId: number }) {
               <div className="mt-16 border-t border-[var(--hc-line)] pt-8 md:mt-20 md:pt-10">
                 <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
                   <div className="flex flex-wrap items-center gap-x-7 gap-y-3 text-[14px]">
-                    {prevN ? (
+                    {prevN !== null ? (
                       <a
                         href={`#/lesson/${prevN}`}
                         aria-label={`Предыдущий урок: ${LESSONS[prevN].title}`}

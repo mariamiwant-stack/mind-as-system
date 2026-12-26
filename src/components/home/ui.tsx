@@ -14,10 +14,15 @@ export const WEEKDAY_2 = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'
 export function moduleEntryLesson(mi: number, rec: number | null, isLessonDone: (n: number) => boolean): number | null {
   const m = DATA.modules[mi];
   if (!m) return null;
-  if (rec && m.lessons.some((l) => lessonNumberFromText(l.t) === rec)) return rec;
-  const nums = m.lessons.map((l) => lessonNumberFromText(l.t)).filter((n) => n && LESSONS[n] && !isLessonDone(n));
+  if (rec !== null && m.lessons.some((l) => lessonNumberFromText(l.t) === rec)) return rec;
+  // Номер 0 — вводный урок: не отбрасываем его проверкой на истинность,
+  // а берём только строки, начинающиеся с номера («0. ...», «1. ...»).
+  const numbered = m.lessons
+    .filter((l) => /^\d+\./.test(l.t))
+    .map((l) => lessonNumberFromText(l.t));
+  const nums = numbered.filter((n) => LESSONS[n] && !isLessonDone(n));
   if (nums.length) return Math.min(...nums);
-  const all = m.lessons.map((l) => lessonNumberFromText(l.t)).filter((n) => n && LESSONS[n]);
+  const all = numbered.filter((n) => LESSONS[n]);
   return all.length ? Math.min(...all) : null;
 }
 

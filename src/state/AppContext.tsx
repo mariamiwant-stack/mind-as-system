@@ -73,7 +73,8 @@ export function useApp(): AppStore {
 
 function loadAllLessons(): Record<number, S.LessonState> {
   const out: Record<number, S.LessonState> = {};
-  for (let n = 1; n <= 9; n++) out[n] = S.loadLessonState(n);
+  // Ключи берём из контента: урок 0 (вводный) и будущие уроки подхватываются автоматически.
+  for (const k of Object.keys(LESSONS)) out[Number(k)] = S.loadLessonState(Number(k));
   return out;
 }
 
@@ -113,7 +114,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
   const doneCount = useMemo(() => {
     let c = 0;
-    for (let n = 1; n <= DATA.lessonsTotal; n++) if (isLessonDone(n)) c++;
+    for (const k of Object.keys(LESSONS)) if (isLessonDone(Number(k))) c++;
     return c;
   }, [isLessonDone]);
 
@@ -157,8 +158,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
   const prevLessonId = useCallback((id: number) => {
     let k = id - 1;
-    while (k >= 1 && !LESSONS[k]) k--;
-    return k >= 1 ? k : null;
+    while (k >= 0 && !LESSONS[k]) k--;
+    return k >= 0 ? k : null;
   }, []);
 
   const nextLessonId = useCallback((id: number) => {

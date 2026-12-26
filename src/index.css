@@ -1346,28 +1346,6 @@ html[data-anim-sleep] *::after {
   animation-play-state: paused !important;
 }
 
-/* ---------- Плавность: scroll-driven параллакс hero (композитор, без JS на кадр) ---------- */
-@keyframes hero-par-img {
-  from { translate: 0 0; }
-  to { translate: 0 9%; }
-}
-@keyframes hero-par-text {
-  from { translate: 0 0; opacity: 1; }
-  to { translate: 0 -34px; opacity: .35; }
-}
-@supports (animation-timeline: scroll()) {
-  .hero-par-img {
-    animation: hero-par-img linear both;
-    animation-timeline: scroll(root block);
-    animation-range: 0 100svh;
-  }
-  .hero-par-text {
-    animation: hero-par-text linear both;
-    animation-timeline: scroll(root block);
-    animation-range: 0 78svh;
-  }
-}
-
 /* ---------- Плавность: Reveal на IntersectionObserver + CSS (вместо GSAP ScrollTrigger) ---------- */
 .reveal {
   opacity: 0;
