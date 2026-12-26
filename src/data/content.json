@@ -3,9 +3,9 @@
     "userName": "бро",
     "theme": "contrast",
     "sfx": true,
-    "fresh": false,
-    "xp": 850,
-    "lessonsDone": 5,
+    "fresh": true,
+    "xp": 0,
+    "lessonsDone": 0,
     "lessonsTotal": 13,
     "modules": [
       {
@@ -14,15 +14,15 @@
         "lessons": [
           {
             "t": "0. Что вы получите за курс",
-            "s": "current"
+            "s": "future"
           },
           {
             "t": "1. Как работает память",
-            "s": "done"
+            "s": "future"
           },
           {
             "t": "2. Внимание и фокус",
-            "s": "done"
+            "s": "future"
           }
         ]
       },
@@ -32,11 +32,11 @@
         "lessons": [
           {
             "t": "3. Сила образов",
-            "s": "done"
+            "s": "future"
           },
           {
             "t": "4. Метод ассоциаций",
-            "s": "done"
+            "s": "future"
           }
         ]
       },
@@ -47,11 +47,11 @@
         "lessons": [
           {
             "t": "5. Принцип локаций",
-            "s": "done"
+            "s": "future"
           },
           {
             "t": "6. Построение дворца",
-            "s": "current"
+            "s": "future"
           }
         ]
       },
@@ -101,27 +101,27 @@
     "games": [
       {
         "name": "Карточки",
-        "rec": 128,
+        "rec": 0,
         "icon": "cards"
       },
       {
         "name": "Цепочка",
-        "rec": 92,
+        "rec": 0,
         "icon": "chain"
       },
       {
         "name": "Обратное воспроизведение",
-        "rec": 46,
+        "rec": 0,
         "icon": "back"
       },
       {
         "name": "Числовые пары",
-        "rec": 71,
+        "rec": 0,
         "icon": "grid"
       },
       {
         "name": "Смешение",
-        "rec": 39,
+        "rec": 0,
         "icon": "shuffle"
       }
     ],
@@ -136,16 +136,16 @@
         "В"
       ],
       "values": [
-        28,
-        44,
-        14,
-        34,
-        60,
-        20,
-        30
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
       ],
-      "todayIndex": 4,
-      "weekTotal": 5
+      "todayIndex": 0,
+      "weekTotal": 0
     }
   },
   "ICONS": {
@@ -510,21 +510,21 @@
       "id": "cards",
       "name": "Карточки",
       "icon": "cards",
-      "plays": 6,
+      "plays": 0,
       "def": "medium",
       "desc": "Найди пары одинаковых карточек: зрительная память и внимание.",
       "lv": {
         "easy": {
-          "rec": 64,
-          "stars": 3
+          "rec": 0,
+          "stars": 0
         },
         "medium": {
-          "rec": 128,
-          "stars": 2
+          "rec": 0,
+          "stars": 0
         },
         "hard": {
-          "rec": 96,
-          "stars": 1
+          "rec": 0,
+          "stars": 0
         }
       }
     },
@@ -532,17 +532,17 @@
       "id": "chain",
       "name": "Цепочка",
       "icon": "chain",
-      "plays": 5,
+      "plays": 0,
       "def": "easy",
       "desc": "Запомни последовательность образов и восстанови её по порядку.",
       "lv": {
         "easy": {
-          "rec": 92,
-          "stars": 2
+          "rec": 0,
+          "stars": 0
         },
         "medium": {
-          "rec": 40,
-          "stars": 1
+          "rec": 0,
+          "stars": 0
         },
         "hard": {
           "rec": 0,
@@ -554,13 +554,13 @@
       "id": "back",
       "name": "Обратное воспроизведение",
       "icon": "back",
-      "plays": 5,
+      "plays": 0,
       "def": "easy",
       "desc": "Воспроизведи список с конца — проверка прочности связей.",
       "lv": {
         "easy": {
-          "rec": 46,
-          "stars": 2
+          "rec": 0,
+          "stars": 0
         },
         "medium": {
           "rec": 0,
@@ -576,17 +576,17 @@
       "id": "grid",
       "name": "Числовые пары",
       "icon": "grid",
-      "plays": 4,
+      "plays": 0,
       "def": "easy",
       "desc": "Соединяй цифры с их образами и удерживай пары в голове.",
       "lv": {
         "easy": {
-          "rec": 71,
-          "stars": 3
+          "rec": 0,
+          "stars": 0
         },
         "medium": {
-          "rec": 33,
-          "stars": 1
+          "rec": 0,
+          "stars": 0
         },
         "hard": {
           "rec": 0,
@@ -598,13 +598,13 @@
       "id": "shuffle",
       "name": "Смешение",
       "icon": "shuffle",
-      "plays": 4,
+      "plays": 0,
       "def": "easy",
       "desc": "Запоминай нужные слова среди помех и не отвлекайся.",
       "lv": {
         "easy": {
-          "rec": 39,
-          "stars": 1
+          "rec": 0,
+          "stars": 0
         },
         "medium": {
           "rec": 0,

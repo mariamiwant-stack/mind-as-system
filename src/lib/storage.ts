@@ -1,6 +1,5 @@
 import {
   DATA,
-  DIARY_EX,
   GAME_IDS,
   GAME_LEVELS,
   GAMES_SEED,
@@ -10,12 +9,13 @@ import {
   type SealDef,
   type SealRule,
 } from '../data/content';
-import { daysAgoISO, dateISO, DOW_SHORT, parseISO, todayISO } from './utils';
+import { dateISO, DOW_SHORT, parseISO, todayISO } from './utils';
 
 /* ---- Storage keys (must stay compatible with the original single-file app) ---- */
 export const LS = {
   KEY: 'ps_swiss_dashboard_v1',
   LESSON: 'ps_swiss_lesson_v1',
+  LESSON0: 'ps_swiss_lesson_0_v1',
   LESSON1: 'ps_swiss_lesson_1_v1',
   LESSON2: 'ps_swiss_lesson_2_v1',
   LESSON3: 'ps_swiss_lesson_3_v1',
@@ -33,6 +33,7 @@ export const LS = {
 
 export function lessonKey(id: number): string {
   switch (id) {
+    case 0: return LS.LESSON0;
     case 1: return LS.LESSON1;
     case 2: return LS.LESSON2;
     case 3: return LS.LESSON3;
@@ -80,9 +81,9 @@ export function defaultProfile(): Profile {
     userName: DATA.userName,
     theme: 'contrast',
     sfx: true,
-    fresh: false,
-    xp: DATA.xp,
-    lessonsDone: DATA.lessonsDone,
+    fresh: true,
+    xp: 0,
+    lessonsDone: 0,
     settingsClicks: 0,
   };
 }
@@ -201,33 +202,9 @@ export interface DiaryEntry {
   note: string;
 }
 
-export function seedDiary(): DiaryEntry[] {
-  const arr: DiaryEntry[] = [];
-  const week = [0, 1, 2, 3, 4];
-  const rest = [7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 20, 21, 22, 23, 24, 25, 27];
-  const all = week.concat(rest);
-  const res = [62, 74, 89, 51, 96, 68];
-  const tim = [12, 15, 18, 10, 14, 20];
-  const notes = ['', '', '', '', 'Последний проход — на одном дыхании', ''];
-  all.forEach((n, i) => {
-    arr.push({
-      id: 'd' + i,
-      date: daysAgoISO(n),
-      exercise: DIARY_EX[i % DIARY_EX.length],
-      result: res[i % res.length],
-      time: tim[i % tim.length],
-      note: notes[i] || '',
-    });
-  });
-  return arr;
-}
-
 export function loadDiary(): DiaryEntry[] {
   const s = readJSON<DiaryEntry[] | null>(LS.DIARY, null);
-  if (Array.isArray(s)) return s;
-  const seeded = seedDiary();
-  writeJSON(LS.DIARY, seeded);
-  return seeded;
+  return Array.isArray(s) ? s : [];
 }
 
 export function saveDiary(diary: DiaryEntry[]): void {

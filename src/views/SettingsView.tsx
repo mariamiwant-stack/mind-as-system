@@ -64,6 +64,7 @@ export default function SettingsView() {
       exportedAt: new Date().toISOString(),
       dashboard: safeParse(LS.KEY, {}),
       lesson: safeParse(LS.LESSON, {}),
+      lesson0: safeParse(LS.LESSON0, {}),
       lesson1: safeParse(LS.LESSON1, {}),
       lesson2: safeParse(LS.LESSON2, {}),
       lesson3: safeParse(LS.LESSON3, {}),
@@ -94,6 +95,7 @@ export default function SettingsView() {
     const map: Record<string, string> = {
       dashboard: LS.KEY,
       lesson: LS.LESSON,
+      lesson0: LS.LESSON0,
       lesson1: LS.LESSON1,
       lesson2: LS.LESSON2,
       lesson3: LS.LESSON3,
